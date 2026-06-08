@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G2 Icon Studio — 24×24 monochrome icon maker for Even Hub</title>
+<style>
+  :root{
+    --bg:#0b0b0c; --panel:#141416; --panel2:#1c1c20; --line:#2a2a30;
+    --ink:#f2f2f2; --dim:#9a9aa2; --accent:#7cc6ff; --warn:#ffb454; --bad:#ff6b6b; --ok:#67e0a3;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--bg);color:var(--ink);
+    font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  header{
+    padding:14px 20px;border-bottom:1px solid var(--line);
+    display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+  }
+  header h1{font-size:15px;margin:0;font-weight:600;letter-spacing:.2px}
+  header .sub{color:var(--dim);font-size:12px}
+  header .spec{margin-left:auto;color:var(--dim);font-size:12px}
+  header .spec b{color:var(--ink);font-weight:600}
+  #langBtn{
+    background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+    padding:5px 10px;border-radius:7px;cursor:pointer;font-size:12px;align-self:center
+  }
+  #langBtn:hover{border-color:#3a3a44}
+  main{display:grid;grid-template-columns:auto 320px;gap:20px;padding:20px;align-items:start}
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .panel h2{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);margin:0 0 12px}
+  .stack{display:flex;flex-direction:column;gap:16px}
+
+  .editor-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+  #board{
+    image-rendering:pixelated;background:#000;border-radius:8px;
+    touch-action:none;cursor:crosshair;display:block;
+    box-shadow:0 0 0 1px var(--line), 0 10px 30px rgba(0,0,0,.4);
+  }
+  .toolbar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:540px}
+  .btn{
+    background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+    padding:7px 11px;border-radius:8px;cursor:pointer;font-size:12px;line-height:1;
+    display:inline-flex;align-items:center;gap:6px;user-select:none;
+  }
+  .btn:hover{border-color:#3a3a44}
+  .btn.active{background:var(--accent);color:#04223a;border-color:var(--accent);font-weight:600}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:5px 8px;font-size:11px}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+
+  .row{display:flex;align-items:center;gap:10px}
+  .row + .row{margin-top:10px}
+  .row label{color:var(--dim);min-width:84px;font-size:12px}
+  .row .val{margin-left:auto;color:var(--ink);font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+  input[type=range]{flex:1;accent-color:var(--accent)}
+  select,input[type=text]{
+    background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+    border-radius:7px;padding:6px 8px;font-size:12px;width:100%
+  }
+  .check{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:12px;cursor:pointer}
+  .check input{accent-color:var(--accent);width:15px;height:15px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+
+  .previews{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}
+  .pv{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .pv canvas{image-rendering:pixelated;border-radius:5px;border:1px solid var(--line)}
+  .pv span{color:var(--dim);font-size:11px}
+
+  .stat{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:6px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}
+  .dot.ok{background:var(--ok)} .dot.warn{background:var(--warn)} .dot.bad{background:var(--bad)}
+  .hint{color:var(--dim);font-size:11.5px;margin-top:8px}
+  .drop{
+    border:1.5px dashed var(--line);border-radius:10px;padding:18px;text-align:center;
+    color:var(--dim);font-size:12px;cursor:pointer;transition:.15s
+  }
+  .drop.drag{border-color:var(--accent);color:var(--ink);background:rgba(124,198,255,.06)}
+  .sep{height:1px;background:var(--line);margin:14px 0}
+  .swrap{display:flex;gap:8px;align-items:center}
+  input[type=color]{width:34px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px;background:none}
+  .tag{font-size:10.5px;color:var(--dim);border:1px solid var(--line);border-radius:5px;padding:2px 6px}
+  .kbd{font:11px/1 ui-monospace,Menlo,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:2px 5px;color:var(--dim)}
+  footer{padding:10px 20px 24px;color:var(--dim);font-size:11.5px;text-align:center}
+  footer .disc{display:block;margin-top:6px;opacity:.8}
+  footer a{color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+  <h1>G2 Icon Studio</h1>
+  <span class="sub" data-i18n="tagline">24×24 monochrome icon maker for Even Hub</span>
+  <span class="spec" data-i18n-html="spec">Output: <b>24×24</b> · <b>monochrome</b> · PNG (fg+bg)</span>
+  <button id="langBtn">日本語</button>
+</header>
+
+<main>
+  <!-- LEFT: editor -->
+  <section class="panel">
+    <div class="editor-wrap">
+      <canvas id="board" width="528" height="528"></canvas>
+
+      <div class="toolbar" id="tools">
+        <button class="btn active" data-tool="pencil" data-i18n="t_pen" data-i18n-title="tt_pen">✏️ Pen</button>
+        <button class="btn" data-tool="eraser" data-i18n="t_eraser" data-i18n-title="tt_eraser">⌫ Erase</button>
+        <button class="btn" data-tool="fill" data-i18n="t_fill" data-i18n-title="tt_fill">🪣 Fill</button>
+        <button class="btn" data-tool="line" data-i18n="t_line" data-i18n-title="tt_line">／ Line</button>
+        <button class="btn" data-tool="rect" data-i18n="t_rect" data-i18n-title="tt_rect">▭ Rect</button>
+      </div>
+      <div class="toolbar">
+        <button class="btn ghost sm" id="undo" data-i18n="t_undo" data-i18n-title="tt_undo">↶ Undo</button>
+        <button class="btn ghost sm" id="redo" data-i18n="t_redo" data-i18n-title="tt_redo">↷ Redo</button>
+        <button class="btn ghost sm" id="invert" data-i18n="t_invert" data-i18n-title="tt_invert">◐ Invert</button>
+        <button class="btn ghost sm" id="mirrorH" data-i18n="t_mirrorH" data-i18n-title="tt_mirrorH">⇋ Mirror H</button>
+        <button class="btn ghost sm" id="mirrorV" data-i18n="t_mirrorV" data-i18n-title="tt_mirrorV">⇅ Mirror V</button>
+        <button class="btn ghost sm" id="shift" data-i18n="t_move" data-i18n-title="tt_move">✥ Move</button>
+        <button class="btn ghost sm" id="frame" data-i18n="t_frame" data-i18n-title="tt_frame">⬜ Frame</button>
+        <button class="btn ghost sm" id="clear" data-i18n="t_clear" data-i18n-title="tt_clear">🗑 Clear</button>
+      </div>
+
+      <div class="row" style="width:100%;max-width:540px">
+        <label data-i18n="l_zoom">Zoom</label>
+        <input type="range" id="zoom" min="14" max="30" step="1" value="22">
+        <span class="val" id="zoomVal">22</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: controls -->
+  <section class="stack">
+
+    <!-- IMPORT -->
+    <div class="panel">
+      <h2 data-i18n="h_import">① Image → 1-bit</h2>
+      <div class="drop" id="drop" data-i18n-html="drop">Drop image / click to choose<br><span style="font-size:11px">PNG · JPG · SVG · re-edit an existing icon.png</span></div>
+      <input type="file" id="file" accept="image/*" hidden>
+
+      <div id="imgControls" style="margin-top:14px;opacity:.45;pointer-events:none">
+        <div class="row">
+          <label data-i18n="l_thresh">Threshold</label>
+          <input type="range" id="thresh" min="1" max="254" step="1" value="128">
+          <span class="val" id="threshVal">128</span>
+        </div>
+        <div class="row">
+          <label data-i18n="l_bright">Brightness</label>
+          <input type="range" id="bright" min="-100" max="100" step="1" value="0">
+          <span class="val" id="brightVal">0</span>
+        </div>
+        <div class="row">
+          <label data-i18n="l_contrast">Contrast</label>
+          <input type="range" id="contrast" min="-100" max="100" step="1" value="0">
+          <span class="val" id="contrastVal">0</span>
+        </div>
+        <div class="grid2" style="margin-top:12px">
+          <div>
+            <label class="tag" data-i18n="l_dither">Dither</label>
+            <select id="dither" style="margin-top:4px">
+              <option value="none" data-i18n="d_none">None (threshold)</option>
+              <option value="otsu" data-i18n="d_otsu">Auto (Otsu)</option>
+              <option value="fs">Floyd–Steinberg</option>
+              <option value="atkinson">Atkinson</option>
+              <option value="bayer">Bayer 4×4</option>
+            </select>
+          </div>
+          <div>
+            <label class="tag" data-i18n="l_fit">Fit</label>
+            <select id="fit" style="margin-top:4px">
+              <option value="contain" data-i18n="f_contain">Contain (fit)</option>
+              <option value="cover" data-i18n="f_cover">Cover (fill)</option>
+              <option value="stretch" data-i18n="f_stretch">Stretch</option>
+            </select>
+          </div>
+        </div>
+        <label class="check" style="margin-top:12px"><input type="checkbox" id="invSrc"> <span data-i18n="c_invSrc">Dark areas = ink (invert)</span></label>
+        <label class="check" style="margin-top:8px"><input type="checkbox" id="alphaBg" checked> <span data-i18n="c_alphaBg">Transparent → background (off)</span></label>
+        <button class="btn" id="apply" style="margin-top:12px;width:100%;justify-content:center" data-i18n="b_bake">Bake into editable grid</button>
+        <div class="hint" data-i18n-html="hint_import">Sliders preview <b>live</b>. “Bake” commits the result to the editable grid (then fine-tune with the pen).</div>
+      </div>
+    </div>
+
+    <!-- GUIDES & PREVIEW -->
+    <div class="panel">
+      <h2 data-i18n="h_preview">② Preview & guides</h2>
+      <div class="previews">
+        <div class="pv"><canvas id="pvLight" width="48" height="48"></canvas><span data-i18n="pv_light">On white</span></div>
+        <div class="pv"><canvas id="pvDark" width="48" height="48"></canvas><span data-i18n="pv_dark">On black</span></div>
+        <div class="pv"><canvas id="pvG2" width="48" height="48"></canvas><span data-i18n="pv_g2">G2 (green)</span></div>
+        <div class="pv"><canvas id="pv1x" width="24" height="24"></canvas><span data-i18n="pv_1x">Actual 1×</span></div>
+      </div>
+      <div class="sep"></div>
+      <div class="grid2">
+        <label class="check"><input type="checkbox" id="gGrid" checked> <span data-i18n="g_grid">1px grid</span></label>
+        <label class="check"><input type="checkbox" id="gUnit"> <span data-i18n="g_unit">2px units</span></label>
+        <label class="check"><input type="checkbox" id="gCross"> <span data-i18n="g_cross">Center lines</span></label>
+        <label class="check"><input type="checkbox" id="gSafe" checked> <span data-i18n="g_safe">Safe margin (2px)</span></label>
+        <label class="check"><input type="checkbox" id="symH"> <span data-i18n="g_symH">Mirror draw H</span></label>
+        <label class="check"><input type="checkbox" id="symV"> <span data-i18n="g_symV">Mirror draw V</span></label>
+      </div>
+      <div class="sep"></div>
+      <div class="stat"><span class="dot" id="dCov"></span><span id="sCov"></span></div>
+      <div class="stat"><span class="dot" id="dStray"></span><span id="sStray"></span></div>
+      <div class="stat"><span class="dot" id="dEdge"></span><span id="sEdge"></span></div>
+      <div class="hint" data-i18n-html="hint_qa">Official QA: “legible — no ‘black scribble’ or noisy patterns.” Aim for roughly <b>12–55%</b> ink coverage, few stray dots, 2px margin.</div>
+    </div>
+
+    <!-- EXPORT -->
+    <div class="panel">
+      <h2 data-i18n="h_export">③ Export</h2>
+      <div class="row">
+        <label data-i18n="l_preset">Format preset</label>
+        <select id="preset">
+          <option value="evenhub" data-i18n="p_evenhub">Even Hub standard (white fg / black bg)</option>
+          <option value="blackTransparent" data-i18n="p_blackTransparent">Black fg / transparent bg</option>
+          <option value="whiteTransparent" data-i18n="p_whiteTransparent">White fg / transparent bg</option>
+          <option value="blackOnWhite" data-i18n="p_blackOnWhite">Black fg / white bg</option>
+          <option value="custom" data-i18n="p_custom">Custom…</option>
+        </select>
+      </div>
+      <div class="row" id="colRow" style="display:none">
+        <label data-i18n="l_fgbg">Fg / bg</label>
+        <div class="swrap" style="margin-left:auto">
+          <input type="color" id="fgCol" value="#f2f2f2">
+          <input type="color" id="bgCol" value="#0d0d0d">
+          <label class="check"><input type="checkbox" id="bgTrans"> <span data-i18n="c_bgTrans">Transparent bg</span></label>
+        </div>
+      </div>
+      <label class="check" style="margin-top:10px"><input type="checkbox" id="roundCorner"> <span data-i18n="c_round">Rounded-corner mask (knock out corners)</span></label>
+      <div class="row" style="margin-top:10px">
+        <label data-i18n="l_exScale">Preview scale</label>
+        <input type="range" id="exScale" min="1" max="16" step="1" value="10">
+        <span class="val" id="exScaleVal">10×</span>
+      </div>
+      <div class="toolbar" style="justify-content:flex-start;margin-top:14px">
+        <button class="btn" id="dlIcon" data-i18n="b_dlIcon">⬇︎ icon.png (24×24)</button>
+        <button class="btn ghost" id="dlBig" data-i18n="b_dlBig">⬇︎ Scaled PNG</button>
+        <button class="btn ghost" id="copyPng" data-i18n="b_copy">⧉ Copy</button>
+      </div>
+      <div class="sep"></div>
+      <div class="toolbar" style="justify-content:flex-start">
+        <button class="btn ghost sm" id="saveProj" data-i18n="b_save">💾 Save project (.json)</button>
+        <button class="btn ghost sm" id="loadProj" data-i18n="b_load">📂 Load</button>
+        <input type="file" id="projFile" accept="application/json" hidden>
+      </div>
+      <div class="hint" data-i18n-html="hint_export">“Even Hub standard” outputs the accepted <b>white-on-black</b> (grayscale-valued) form. Need a transparent variant? Pick another preset. Autosaves in your browser.</div>
+    </div>
+
+  </section>
+</main>
+
+<footer>
+  <span data-i18n="foot_main">Runs locally — images are never uploaded.</span>
+  <span data-i18n="foot_sc">Shortcuts:</span>
+  <span class="kbd">B</span><span data-i18n="sc_pen">pen</span>
+  <span class="kbd">E</span><span data-i18n="sc_erase">erase</span>
+  <span class="kbd">G</span><span data-i18n="sc_fill">fill</span>
+  <span class="kbd">L</span><span data-i18n="sc_line">line</span>
+  <span class="kbd">R</span><span data-i18n="sc_rect">rect</span>
+  <span class="kbd">⌘Z</span><span data-i18n="sc_undo">undo</span>
+  <span class="kbd">↑↓←→</span><span data-i18n="sc_move">move</span>
+  <span class="disc" data-i18n="foot_disc">Unofficial community tool — not affiliated with or endorsed by Even Realities.</span>
+</footer>
+
+<script>
+"use strict";
+(function(){
+const N = 24, TOTAL = N*N;
+const $ = s => document.querySelector(s);
+
+// ================= i18n =================
+const I18N = {
+  en: {
+    tagline:"24×24 monochrome icon maker for Even Hub",
+    spec:"Output: <b>24×24</b> · <b>monochrome</b> · PNG (fg+bg)",
+    t_pen:"✏️ Pen", t_eraser:"⌫ Erase", t_fill:"🪣 Fill", t_line:"／ Line", t_rect:"▭ Rect",
+    tt_pen:"Pen (B)", tt_eraser:"Eraser (E)", tt_fill:"Fill (G)", tt_line:"Line (L)", tt_rect:"Rectangle (R)",
+    t_undo:"↶ Undo", t_redo:"↷ Redo", t_invert:"◐ Invert", t_mirrorH:"⇋ Mirror H", t_mirrorV:"⇅ Mirror V",
+    t_move:"✥ Move", t_frame:"⬜ Frame", t_clear:"🗑 Clear",
+    tt_undo:"Undo (⌘Z)", tt_redo:"Redo (⌘⇧Z)", tt_invert:"Invert black/white", tt_mirrorH:"Make left-right symmetric",
+    tt_mirrorV:"Make top-bottom symmetric", tt_move:"Move: arrow keys", tt_frame:"Outline frame", tt_clear:"Clear all",
+    l_zoom:"Zoom",
+    h_import:"① Image → 1-bit",
+    drop:"Drop image / click to choose<br><span style='font-size:11px'>PNG · JPG · SVG · re-edit an existing icon.png</span>",
+    l_thresh:"Threshold", l_bright:"Brightness", l_contrast:"Contrast", l_dither:"Dither", l_fit:"Fit",
+    d_none:"None (threshold)", d_otsu:"Auto (Otsu)",
+    f_contain:"Contain (fit)", f_cover:"Cover (fill)", f_stretch:"Stretch",
+    c_invSrc:"Dark areas = ink (invert)", c_alphaBg:"Transparent → background (off)",
+    b_bake:"Bake into editable grid",
+    hint_import:"Sliders preview <b>live</b>. “Bake” commits the result to the editable grid (then fine-tune with the pen).",
+    h_preview:"② Preview & guides",
+    pv_light:"On white", pv_dark:"On black", pv_g2:"G2 (green)", pv_1x:"Actual 1×",
+    g_grid:"1px grid", g_unit:"2px units", g_cross:"Center lines", g_safe:"Safe margin (2px)",
+    g_symH:"Mirror draw H", g_symV:"Mirror draw V",
+    hint_qa:"Official QA: “legible — no ‘black scribble’ or noisy patterns.” Aim for roughly <b>12–55%</b> ink coverage, few stray dots, 2px margin.",
+    h_export:"③ Export", l_preset:"Format preset",
+    p_evenhub:"Even Hub standard (white fg / black bg)", p_blackTransparent:"Black fg / transparent bg",
+    p_whiteTransparent:"White fg / transparent bg", p_blackOnWhite:"Black fg / white bg", p_custom:"Custom…",
+    l_fgbg:"Fg / bg", c_bgTrans:"Transparent bg", c_round:"Rounded-corner mask (knock out corners)",
+    l_exScale:"Preview scale",
+    b_dlIcon:"⬇︎ icon.png (24×24)", b_dlBig:"⬇︎ Scaled PNG", b_copy:"⧉ Copy",
+    b_save:"💾 Save project (.json)", b_load:"📂 Load",
+    hint_export:"“Even Hub standard” outputs the accepted <b>white-on-black</b> (grayscale-valued) form. Need a transparent variant? Pick another preset. Autosaves in your browser.",
+    foot_main:"Runs locally — images are never uploaded.", foot_sc:"Shortcuts:",
+    sc_pen:"pen", sc_erase:"erase", sc_fill:"fill", sc_line:"line", sc_rect:"rect", sc_undo:"undo", sc_move:"move",
+    foot_disc:"Unofficial community tool — not affiliated with or endorsed by Even Realities.",
+    // dynamic
+    s_cov:"Ink coverage: {v}%", s_stray:"Stray pixels: {v}", s_edge_none:"Edge bleed: none", s_edge:"Edge bleed: {v}px",
+    a_imgFail:"Could not load the image.", a_move:"Use the arrow keys to nudge the artwork 1px in any direction.",
+    a_copyFail:"Copy to clipboard failed (browser restriction). Use Download instead.",
+    a_badFile:"Unsupported file.", a_readFail:"Could not read the file.", flash_copied:"✓ Copied",
+    langBtn:"日本語"
+  },
+  ja: {
+    tagline:"Even Hub 申請用 24×24 モノクロアイコン作成ツール",
+    spec:"出力: <b>24×24</b> · <b>モノクロ</b> · PNG（前景+背景）",
+    t_pen:"✏️ ペン", t_eraser:"⌫ 消す", t_fill:"🪣 塗り", t_line:"／ 線", t_rect:"▭ 矩形",
+    tt_pen:"ペン (B)", tt_eraser:"消しゴム (E)", tt_fill:"塗りつぶし (G)", tt_line:"直線 (L)", tt_rect:"矩形 (R)",
+    t_undo:"↶ 戻す", t_redo:"↷ やり直し", t_invert:"◐ 反転", t_mirrorH:"⇋ 左右対称", t_mirrorV:"⇅ 上下対称",
+    t_move:"✥ 移動", t_frame:"⬜ 枠", t_clear:"🗑 クリア",
+    tt_undo:"元に戻す (⌘Z)", tt_redo:"やり直し (⌘⇧Z)", tt_invert:"白黒反転", tt_mirrorH:"左右対称化",
+    tt_mirrorV:"上下対称化", tt_move:"移動: 矢印キー", tt_frame:"外周フレーム", tt_clear:"全消去",
+    l_zoom:"表示倍率",
+    h_import:"① 画像から2値化",
+    drop:"画像をドロップ / クリックで選択<br><span style='font-size:11px'>PNG · JPG · SVG · 既存 icon.png の再編集も可</span>",
+    l_thresh:"しきい値", l_bright:"明るさ", l_contrast:"コントラスト", l_dither:"ディザ", l_fit:"フィット",
+    d_none:"なし（しきい値）", d_otsu:"自動しきい値(Otsu)",
+    f_contain:"contain（全体）", f_cover:"cover（埋める）", f_stretch:"stretch（伸長）",
+    c_invSrc:"暗い部分をインク（反転）", c_alphaBg:"透過部分は背景(オフ)にする",
+    b_bake:"この設定でグリッドに反映",
+    hint_import:"スライダー調整は<b>リアルタイム</b>でプレビュー反映。「反映」を押すと編集グリッドに焼き込み（以後ペンで微修正可）。",
+    h_preview:"② プレビュー & ガイド",
+    pv_light:"白背景", pv_dark:"黒背景", pv_g2:"G2(緑)", pv_1x:"原寸 1×",
+    g_grid:"1pxグリッド", g_unit:"2pxユニット", g_cross:"中心線", g_safe:"安全余白(2px)",
+    g_symH:"左右ミラー描画", g_symV:"上下ミラー描画",
+    hint_qa:"公式QA: 「判読可能・『黒い落書き』や雑なパターンは不可」。被覆率は概ね <b>12–55%</b>、孤立ドット少なめ、余白2pxを推奨。",
+    h_export:"③ 書き出し", l_preset:"形式プリセット",
+    p_evenhub:"Even Hub標準（白前景+黒背景）", p_blackTransparent:"黒前景 / 透過背景",
+    p_whiteTransparent:"白前景 / 透過背景", p_blackOnWhite:"黒前景 / 白背景", p_custom:"カスタム…",
+    l_fgbg:"前景 / 背景", c_bgTrans:"背景透過", c_round:"角丸マスク（背景の四隅を透過）",
+    l_exScale:"確認用倍率",
+    b_dlIcon:"⬇︎ icon.png (24×24)", b_dlBig:"⬇︎ 拡大PNG", b_copy:"⧉ コピー",
+    b_save:"💾 プロジェクト保存(.json)", b_load:"📂 読込",
+    hint_export:"「Even Hub標準」は受理実績のある <b>白前景+黒背景</b>（グレースケール相当）を出力します。透過版が必要なら別プリセットへ。自動保存はブラウザ内に常時。",
+    foot_main:"ローカル完結・画像はアップロードされません。", foot_sc:"ショートカット:",
+    sc_pen:"ペン", sc_erase:"消し", sc_fill:"塗り", sc_line:"線", sc_rect:"矩形", sc_undo:"戻す", sc_move:"移動",
+    foot_disc:"非公式の有志ツールです。Even Realities とは無関係（提携・公認ではありません）。",
+    s_cov:"インク被覆率: {v}%", s_stray:"孤立ピクセル: {v}", s_edge_none:"端のはみ出し: なし", s_edge:"端のはみ出し: {v}px",
+    a_imgFail:"画像を読み込めませんでした。", a_move:"矢印キーで上下左右に1pxずつ移動できます。",
+    a_copyFail:"クリップボードへのコピーに失敗（ブラウザ制限）。ダウンロードをご利用ください。",
+    a_badFile:"対応しないファイルです。", a_readFail:"読み込めませんでした。", flash_copied:"✓ コピー済",
+    langBtn:"EN"
+  }
+};
+let LANG = localStorage.getItem('even-icon-lang') || ((navigator.language||'en').toLowerCase().startsWith('ja') ? 'ja' : 'en');
+function t(k,vars){
+  let s = (I18N[LANG] && I18N[LANG][k]!==undefined) ? I18N[LANG][k] : (I18N.en[k]!==undefined ? I18N.en[k] : k);
+  if(vars) for(const p in vars) s = s.split('{'+p+'}').join(vars[p]);
+  return s;
+}
+function applyLang(){
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{ el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll('[data-i18n-title]').forEach(el=>{ el.title = t(el.dataset.i18nTitle); });
+  $('#langBtn').textContent = t('langBtn');
+  updateStats();
+}
+
+// ---- state ----
+let grid = new Uint8Array(TOTAL);
+let preview = null;
+let srcImage = null;
+let cell = 22;
+let tool = 'pencil';
+const hist = []; let histPtr = -1;
+
+const idx = (x,y)=> y*N + x;
+const inB = (x,y)=> x>=0&&y>=0&&x<N&&y<N;
+
+// ---- history ----
+function snapshot(){
+  hist.length = histPtr+1;
+  hist.push(grid.slice());
+  histPtr = hist.length-1;
+  if(hist.length>200){ hist.shift(); histPtr--; }
+  updateUndo();
+  autosave();
+}
+function undo(){ if(histPtr>0){ histPtr--; grid = hist[histPtr].slice(); render(); updateUndo(); autosave(); } }
+function redo(){ if(histPtr<hist.length-1){ histPtr++; grid = hist[histPtr].slice(); render(); updateUndo(); autosave(); } }
+function updateUndo(){ $('#undo').disabled = histPtr<=0; $('#redo').disabled = histPtr>=hist.length-1; }
+
+// ================= EDITOR RENDER =================
+const board = $('#board'), bx = board.getContext('2d');
+function render(){
+  const g = preview || grid;
+  const px = cell;
+  board.width = N*px; board.height = N*px;
+  bx.imageSmoothingEnabled = false;
+  bx.fillStyle = '#0d0d0d'; bx.fillRect(0,0,board.width,board.height);
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
+    if(g[idx(x,y)]){ bx.fillStyle = '#f2f2f2'; bx.fillRect(x*px,y*px,px,px); }
+  }
+  drawGuides(px);
+  drawPreviews();
+  updateStats();
+}
+function drawGuides(px){
+  const W = board.width, H = board.height;
+  if($('#gGrid').checked){
+    bx.strokeStyle='rgba(255,255,255,.08)'; bx.lineWidth=1;
+    bx.beginPath();
+    for(let i=1;i<N;i++){ bx.moveTo(i*px+.5,0); bx.lineTo(i*px+.5,H); bx.moveTo(0,i*px+.5); bx.lineTo(W,i*px+.5);}
+    bx.stroke();
+  }
+  if($('#gUnit').checked){
+    bx.strokeStyle='rgba(124,198,255,.28)'; bx.lineWidth=1;
+    bx.beginPath();
+    for(let i=0;i<=N;i+=2){ bx.moveTo(i*px+.5,0); bx.lineTo(i*px+.5,H); bx.moveTo(0,i*px+.5); bx.lineTo(W,i*px+.5);}
+    bx.stroke();
+  }
+  if($('#gSafe').checked){
+    bx.strokeStyle='rgba(255,180,84,.55)'; bx.lineWidth=1.5;
+    bx.setLineDash([4,3]);
+    bx.strokeRect(2*px+.5, 2*px+.5, (N-4)*px, (N-4)*px);
+    bx.setLineDash([]);
+  }
+  if($('#gCross').checked){
+    bx.strokeStyle='rgba(255,255,255,.25)'; bx.lineWidth=1;
+    bx.beginPath();
+    bx.moveTo(N/2*px+.5,0); bx.lineTo(N/2*px+.5,H);
+    bx.moveTo(0,N/2*px+.5); bx.lineTo(W,N/2*px+.5);
+    bx.stroke();
+  }
+}
+
+// ================= PREVIEWS =================
+function paintTo(ctx, sz, on, off){
+  const c=ctx.canvas; const px=c.width/N;
+  ctx.imageSmoothingEnabled=false;
+  ctx.clearRect(0,0,c.width,c.height);
+  if(off){ ctx.fillStyle=off; ctx.fillRect(0,0,c.width,c.height); }
+  ctx.fillStyle=on;
+  const g = preview||grid;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++) if(g[idx(x,y)]) ctx.fillRect(x*px,y*px,px,px);
+}
+function drawPreviews(){
+  paintTo($('#pvLight').getContext('2d'),48,'#111','#f4f4f4');
+  paintTo($('#pvDark').getContext('2d'),48,'#f2f2f2','#0d0d0d');
+  paintTo($('#pvG2').getContext('2d'),48,'#41ff8e','#001b0c');
+  paintTo($('#pv1x').getContext('2d'),24,'#f2f2f2','#0d0d0d');
+}
+
+// ================= STATS =================
+function updateStats(){
+  const g = preview||grid;
+  let on=0; for(let i=0;i<TOTAL;i++) on+=g[i];
+  const cov = on/TOTAL*100;
+  setStat('dCov','sCov', t('s_cov',{v:cov.toFixed(0)}),
+    cov<6||cov>60?'bad':(cov<12||cov>55?'warn':'ok'));
+
+  let stray=0;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    if(!g[idx(x,y)]) continue;
+    let nb=0;
+    if(inB(x-1,y)&&g[idx(x-1,y)])nb++; if(inB(x+1,y)&&g[idx(x+1,y)])nb++;
+    if(inB(x,y-1)&&g[idx(x,y-1)])nb++; if(inB(x,y+1)&&g[idx(x,y+1)])nb++;
+    if(nb===0)stray++;
+  }
+  setStat('dStray','sStray',t('s_stray',{v:stray}), stray>6?'bad':(stray>2?'warn':'ok'));
+
+  let edge=0;
+  for(let i=0;i<N;i++){
+    if(g[idx(i,0)])edge++; if(g[idx(i,1)])edge++;
+    if(g[idx(i,N-1)])edge++; if(g[idx(i,N-2)])edge++;
+    if(g[idx(0,i)])edge++; if(g[idx(1,i)])edge++;
+    if(g[idx(N-1,i)])edge++; if(g[idx(N-2,i)])edge++;
+  }
+  setStat('dEdge','sEdge', edge? t('s_edge',{v:edge}) : t('s_edge_none'),
+    edge>0?'warn':'ok');
+}
+function setStat(dotId,txtId,txt,level){
+  $('#'+txtId).textContent=txt;
+  $('#'+dotId).className='dot '+level;
+}
+
+// ================= POINTER =================
+let drawing=false, drawVal=1, startCell=null, baseGrid=null;
+function cellFromEvent(e){
+  const r=board.getBoundingClientRect();
+  const x=Math.floor((e.clientX-r.left)/(r.width/N));
+  const y=Math.floor((e.clientY-r.top)/(r.height/N));
+  return inB(x,y)?{x,y}:null;
+}
+function setPixel(x,y,v){
+  grid[idx(x,y)]=v;
+  if($('#symH').checked) grid[idx(N-1-x,y)]=v;
+  if($('#symV').checked) grid[idx(x,N-1-y)]=v;
+  if($('#symH').checked&&$('#symV').checked) grid[idx(N-1-x,N-1-y)]=v;
+}
+function buckFill(x,y,target,val){
+  if(target===val) return;
+  const st=[[x,y]];
+  while(st.length){
+    const [cx,cy]=st.pop();
+    if(!inB(cx,cy)||grid[idx(cx,cy)]!==target) continue;
+    grid[idx(cx,cy)]=val;
+    st.push([cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1]);
+  }
+}
+function lineCells(x0,y0,x1,y1,v){
+  let dx=Math.abs(x1-x0), dy=-Math.abs(y1-y0);
+  let sx=x0<x1?1:-1, sy=y0<y1?1:-1, err=dx+dy;
+  while(true){ setPixel(x0,y0,v);
+    if(x0===x1&&y0===y1)break;
+    const e2=2*err;
+    if(e2>=dy){err+=dy;x0+=sx;} if(e2<=dx){err+=dx;y0+=sy;}
+  }
+}
+function rectCells(x0,y0,x1,y1,v){
+  const xa=Math.min(x0,x1),xb=Math.max(x0,x1),ya=Math.min(y0,y1),yb=Math.max(y0,y1);
+  for(let x=xa;x<=xb;x++){setPixel(x,ya,v);setPixel(x,yb,v);}
+  for(let y=ya;y<=yb;y++){setPixel(xa,y,v);setPixel(xb,y,v);}
+}
+
+board.addEventListener('pointerdown',e=>{
+  if(preview){ commitPreview(); }
+  const c=cellFromEvent(e); if(!c)return;
+  try{ board.setPointerCapture(e.pointerId); }catch(_){}
+  drawing=true; startCell=c; baseGrid=grid.slice();
+  drawVal = (tool==='eraser') ? 0 : (e.button===2?0:1);
+  if(tool==='pencil'||tool==='eraser'){ setPixel(c.x,c.y,drawVal); render(); }
+  else if(tool==='fill'){ buckFill(c.x,c.y,grid[idx(c.x,c.y)],drawVal); render(); }
+});
+board.addEventListener('pointermove',e=>{
+  if(!drawing)return; const c=cellFromEvent(e); if(!c)return;
+  if(tool==='pencil'||tool==='eraser'){ setPixel(c.x,c.y,drawVal); render(); }
+  else if(tool==='line'||tool==='rect'){
+    grid=baseGrid.slice();
+    if(tool==='line') lineCells(startCell.x,startCell.y,c.x,c.y,drawVal);
+    else rectCells(startCell.x,startCell.y,c.x,c.y,drawVal);
+    render();
+  }
+});
+function endStroke(){ if(!drawing)return; drawing=false; baseGrid=null; snapshot(); }
+board.addEventListener('pointerup',endStroke);
+board.addEventListener('pointercancel',endStroke);
+board.addEventListener('contextmenu',e=>e.preventDefault());
+
+// ================= IMAGE IMPORT / BINARIZE =================
+function loadFile(f){
+  if(!f) return;
+  const url=URL.createObjectURL(f);
+  const img=new Image();
+  img.onload=()=>{ srcImage=img; enableImgControls(true); reprocess(); URL.revokeObjectURL(url); };
+  img.onerror=()=>{ alert(t('a_imgFail')); URL.revokeObjectURL(url); };
+  img.src=url;
+}
+function enableImgControls(on){
+  const el=$('#imgControls');
+  el.style.opacity=on?1:.45; el.style.pointerEvents=on?'auto':'none';
+}
+function sampleGray(){
+  const fit=$('#fit').value;
+  const tmp=document.createElement('canvas'); tmp.width=N; tmp.height=N;
+  const tx=tmp.getContext('2d'); tx.imageSmoothingEnabled=true;
+  tx.clearRect(0,0,N,N);
+  const iw=srcImage.naturalWidth, ih=srcImage.naturalHeight;
+  let dw=N,dh=N,dx=0,dy=0;
+  if(fit==='contain'){ const s=Math.min(N/iw,N/ih); dw=iw*s; dh=ih*s; dx=(N-dw)/2; dy=(N-dh)/2; }
+  else if(fit==='cover'){ const s=Math.max(N/iw,N/ih); dw=iw*s; dh=ih*s; dx=(N-dw)/2; dy=(N-dh)/2; }
+  tx.drawImage(srcImage,dx,dy,dw,dh);
+  const d=tx.getImageData(0,0,N,N).data;
+  const gray=new Float32Array(TOTAL), alpha=new Float32Array(TOTAL);
+  const b=+$('#bright').value, k=(+$('#contrast').value)/100;
+  const cf=(259*(k*255+255))/(255*(259-k*255));
+  for(let i=0;i<TOTAL;i++){
+    const r=d[i*4],g=d[i*4+1],bl=d[i*4+2],a=d[i*4+3];
+    let lum=0.2126*r+0.7152*g+0.0722*bl;
+    lum=cf*(lum-128)+128+b;
+    gray[i]=Math.max(0,Math.min(255,lum));
+    alpha[i]=a;
+  }
+  return {gray,alpha};
+}
+function reprocess(){
+  if(!srcImage){ preview=null; render(); return; }
+  const {gray,alpha}=sampleGray();
+  const inv=$('#invSrc').checked, useAlpha=$('#alphaBg').checked;
+  const mode=$('#dither').value;
+  let thr=+$('#thresh').value;
+  const out=new Uint8Array(TOTAL);
+
+  if(mode==='otsu'){ thr=otsu(gray); $('#thresh').value=thr; $('#threshVal').textContent=thr; }
+
+  if(mode==='fs'||mode==='atkinson'){
+    const buf=gray.slice();
+    const diff=(i,err,w)=>{ if(i>=0&&i<TOTAL) buf[i]+=err*w; };
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+      const i=idx(x,y); const oldv=buf[i]; const nv=oldv<128?0:255; out[i]= nv?0:1;
+      const err=oldv-nv;
+      if(mode==='fs'){
+        if(x+1<N)diff(i+1,err,7/16);
+        if(x-1>=0&&y+1<N)diff(i+N-1,err,3/16);
+        if(y+1<N)diff(i+N,err,5/16);
+        if(x+1<N&&y+1<N)diff(i+N+1,err,1/16);
+      }else{
+        const e=err/8;
+        if(x+1<N)diff(i+1,e,1); if(x+2<N)diff(i+2,e,1);
+        if(x-1>=0&&y+1<N)diff(i+N-1,e,1); if(y+1<N)diff(i+N,e,1);
+        if(x+1<N&&y+1<N)diff(i+N+1,e,1); if(y+2<N)diff(i+2*N,e,1);
+      }
+    }
+  } else if(mode==='bayer'){
+    const m=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+      const i=idx(x,y); const tv=(m[y&3][x&3]+0.5)/16*255;
+      out[i]= gray[i] < tv ? 1 : 0;
+    }
+  } else {
+    for(let i=0;i<TOTAL;i++) out[i]= gray[i] < thr ? 1 : 0;
+  }
+
+  for(let i=0;i<TOTAL;i++){
+    let on = inv ? (out[i]?0:1) : out[i];
+    if(useAlpha && alpha[i]<32) on=0;
+    out[i]=on;
+  }
+  preview=out; render();
+}
+function otsu(gray){
+  const h=new Array(256).fill(0);
+  for(let i=0;i<gray.length;i++) h[Math.round(gray[i])]++;
+  const tot=gray.length; let sum=0; for(let i=0;i<256;i++)sum+=i*h[i];
+  let sumB=0,wB=0,max=0,thr=128;
+  for(let i=0;i<256;i++){ wB+=h[i]; if(!wB)continue; const wF=tot-wB; if(!wF)break;
+    sumB+=i*h[i]; const mB=sumB/wB, mF=(sum-sumB)/wF; const v=wB*wF*(mB-mF)*(mB-mF);
+    if(v>max){max=v;thr=i;} }
+  return thr;
+}
+function commitPreview(){
+  if(!preview)return;
+  grid=preview.slice(); preview=null; snapshot();
+}
+
+// ================= EXPORT =================
+function exportColors(){
+  const p=$('#preset').value;
+  let fg='#f2f2f2',bg='#0d0d0d',bgTrans=false;
+  if(p==='evenhub'){ fg='#f2f2f2'; bg='#0d0d0d'; }
+  else if(p==='blackTransparent'){ fg='#0d0d0d'; bgTrans=true; }
+  else if(p==='whiteTransparent'){ fg='#f2f2f2'; bgTrans=true; }
+  else if(p==='blackOnWhite'){ fg='#0d0d0d'; bg='#ffffff'; }
+  else { fg=$('#fgCol').value; bg=$('#bgCol').value; bgTrans=$('#bgTrans').checked; }
+  return {fg,bg,bgTrans};
+}
+function buildCanvas(scale){
+  scale=scale||1;
+  const c=document.createElement('canvas'); c.width=N*scale; c.height=N*scale;
+  const x=c.getContext('2d'); x.imageSmoothingEnabled=false;
+  const {fg,bg,bgTrans}=exportColors();
+  const round=$('#roundCorner').checked;
+  if(!bgTrans){ x.fillStyle=bg; x.fillRect(0,0,c.width,c.height); }
+  x.fillStyle=fg;
+  for(let yy=0;yy<N;yy++)for(let xx=0;xx<N;xx++)
+    if(grid[idx(xx,yy)]) x.fillRect(xx*scale,yy*scale,scale,scale);
+  if(round){
+    x.globalCompositeOperation='destination-out';
+    const m=[[0,0],[1,0],[0,1],[N-2,0],[N-1,0],[N-1,1],[0,N-2],[0,N-1],[1,N-1],[N-1,N-2],[N-1,N-1],[N-2,N-1]];
+    for(const [mx,my] of m) x.fillRect(mx*scale,my*scale,scale,scale);
+    x.globalCompositeOperation='source-over';
+  }
+  return c;
+}
+function download(canvas,name){
+  canvas.toBlob(b=>{
+    const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name;
+    a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  },'image/png');
+}
+
+// ================= PROJECT SAVE/LOAD =================
+function autosave(){ try{ localStorage.setItem('even-icon-studio', encodeGrid()); }catch(e){} }
+function encodeGrid(){ let bits=''; for(let i=0;i<TOTAL;i++) bits+=grid[i]; return bits; }
+function decodeGrid(s){
+  if(!s||s.length!==TOTAL) return false;
+  for(let i=0;i<TOTAL;i++) grid[i]= s[i]==='1'?1:0;
+  return true;
+}
+function loadAutosave(){ try{ const s=localStorage.getItem('even-icon-studio'); if(decodeGrid(s)) return true; }catch(e){} return false; }
+
+// ================= TRANSFORMS =================
+function invertGrid(){ commitPreview(); for(let i=0;i<TOTAL;i++)grid[i]^=1; snapshot(); render(); }
+function mirror(axis){
+  commitPreview();
+  const g=grid.slice();
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    if(axis==='H'){ if(x<N/2){ const v=g[idx(x,y)]; grid[idx(N-1-x,y)]=v; } }
+    else { if(y<N/2){ const v=g[idx(x,y)]; grid[idx(x,N-1-y)]=v; } }
+  }
+  snapshot(); render();
+}
+function nudge(dx,dy){
+  commitPreview();
+  const g=grid.slice(); grid.fill(0);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    if(g[idx(x,y)]){ const nx=x+dx,ny=y+dy; if(inB(nx,ny)) grid[idx(nx,ny)]=1; }
+  }
+  snapshot(); render();
+}
+function frame(){
+  commitPreview();
+  for(let i=0;i<N;i++){ setPixel(i,1,1); setPixel(i,N-2,1); setPixel(1,i,1); setPixel(N-2,i,1); }
+  snapshot(); render();
+}
+
+// ================= WIRE UP =================
+function setTool(tl){ tool=tl; document.querySelectorAll('#tools .btn').forEach(b=>b.classList.toggle('active',b.dataset.tool===tl)); }
+document.querySelectorAll('#tools .btn').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.tool)));
+$('#undo').onclick=undo; $('#redo').onclick=redo;
+$('#invert').onclick=invertGrid;
+$('#mirrorH').onclick=()=>mirror('H'); $('#mirrorV').onclick=()=>mirror('V');
+$('#frame').onclick=frame;
+$('#clear').onclick=()=>{ commitPreview(); grid.fill(0); snapshot(); render(); };
+$('#shift').onclick=()=>alert(t('a_move'));
+
+$('#langBtn').onclick=()=>{ LANG = (LANG==='ja')?'en':'ja'; try{localStorage.setItem('even-icon-lang',LANG);}catch(e){} applyLang(); };
+
+$('#zoom').oninput=e=>{ cell=+e.target.value; $('#zoomVal').textContent=cell; render(); };
+
+['thresh','bright','contrast'].forEach(id=>{
+  $('#'+id).addEventListener('input',e=>{ $('#'+id+'Val').textContent=e.target.value; reprocess(); });
+});
+$('#dither').onchange=reprocess; $('#fit').onchange=reprocess;
+$('#invSrc').onchange=reprocess; $('#alphaBg').onchange=reprocess;
+$('#apply').onclick=()=>{ commitPreview(); };
+
+const drop=$('#drop'), fileIn=$('#file');
+drop.onclick=()=>fileIn.click();
+fileIn.onchange=e=>loadFile(e.target.files[0]);
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag');}));
+drop.addEventListener('drop',e=>loadFile(e.dataTransfer.files[0]));
+window.addEventListener('paste',e=>{ const it=[...e.clipboardData.items].find(i=>i.type.startsWith('image')); if(it) loadFile(it.getAsFile()); });
+
+['gGrid','gUnit','gCross','gSafe'].forEach(id=>$('#'+id).onchange=render);
+
+$('#preset').onchange=()=>{ $('#colRow').style.display = $('#preset').value==='custom'?'flex':'none'; };
+$('#exScale').oninput=e=>$('#exScaleVal').textContent=e.target.value+'×';
+$('#dlIcon').onclick=()=>{ commitPreview(); download(buildCanvas(1),'icon.png'); };
+$('#dlBig').onclick=()=>{ commitPreview(); const s=+$('#exScale').value; download(buildCanvas(s),`icon@${s}x.png`); };
+$('#copyPng').onclick=async()=>{
+  commitPreview();
+  try{
+    const c=buildCanvas(1);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+    flash($('#copyPng'),t('flash_copied'));
+  }catch(err){ alert(t('a_copyFail')); }
+};
+function flash(btn,txt){ const o=btn.textContent; btn.textContent=txt; setTimeout(()=>btn.textContent=o,1200); }
+
+$('#saveProj').onclick=()=>{
+  commitPreview();
+  const data={app:'even-icon-studio',v:1,n:N,grid:encodeGrid()};
+  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='icon-project.json'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+$('#loadProj').onclick=()=>$('#projFile').click();
+$('#projFile').onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{ try{ const d=JSON.parse(rd.result); if(decodeGrid(d.grid)){ preview=null; snapshot(); render(); } else alert(t('a_badFile')); }catch{ alert(t('a_readFail')); } };
+  rd.readAsText(f);
+};
+
+window.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
+  const k=e.key.toLowerCase();
+  if((e.metaKey||e.ctrlKey)&&k==='z'){ e.preventDefault(); e.shiftKey?redo():undo(); return; }
+  if(k==='b')setTool('pencil'); else if(k==='e')setTool('eraser');
+  else if(k==='g')setTool('fill'); else if(k==='l')setTool('line'); else if(k==='r')setTool('rect');
+  else if(e.key==='ArrowLeft'){e.preventDefault();nudge(-1,0);} else if(e.key==='ArrowRight'){e.preventDefault();nudge(1,0);}
+  else if(e.key==='ArrowUp'){e.preventDefault();nudge(0,-1);} else if(e.key==='ArrowDown'){e.preventDefault();nudge(0,1);}
+});
+
+// init
+loadAutosave();
+snapshot();
+applyLang();
+render();
+})();
+</script>
+</body>
+</html>
