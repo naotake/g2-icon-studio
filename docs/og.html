@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OG card</title>
+<style>
+  *{margin:0;box-sizing:border-box}
+  html,body{background:#0b0b0c}
+  .card{
+    width:1200px;height:630px;overflow:hidden;position:relative;
+    background:
+      radial-gradient(900px 500px at 88% 18%, rgba(124,198,255,.10), transparent 60%),
+      radial-gradient(700px 500px at 12% 95%, rgba(65,255,142,.07), transparent 60%),
+      #0b0b0c;
+    color:#f2f2f2;
+    font:400 20px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    display:flex;align-items:center;gap:54px;padding:72px 80px;
+  }
+  .left{flex:1;min-width:0}
+  .kicker{
+    font-size:15px;letter-spacing:3px;text-transform:uppercase;color:#7cc6ff;font-weight:600;margin-bottom:18px;
+  }
+  h1{font-size:74px;line-height:1.02;font-weight:700;letter-spacing:-1px;margin-bottom:20px}
+  .tag{font-size:25px;color:#c7c7cf;max-width:560px;margin-bottom:30px}
+  .pills{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:34px}
+  .pill{border:1px solid #2a2a30;background:#141416;border-radius:999px;padding:8px 16px;font-size:16px;color:#d6d6dd}
+  .foot{font-size:16px;color:#8b8b93}
+  .foot b{color:#cfcfd6;font-weight:600}
+  .right{display:flex;flex-direction:column;gap:22px;flex:none}
+  .tile{
+    width:230px;height:230px;border-radius:26px;border:1px solid #2a2a30;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .tile canvas{image-rendering:pixelated;border-radius:8px}
+  .tlabel{font-size:14px;color:#8b8b93;text-align:center;margin-top:8px;letter-spacing:.4px}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="left">
+      <div class="kicker">Even Hub · 24×24 monochrome icon</div>
+      <h1>G2 Icon Studio</h1>
+      <div class="tag">Make the icon Even Hub asks for when you submit an Even&nbsp;Realities&nbsp;G2 app — in one local, single-file page.</div>
+      <div class="pills">
+        <span class="pill">image → 1-bit</span>
+        <span class="pill">pixel editor</span>
+        <span class="pill">live previews</span>
+        <span class="pill">reject-avoidance checks</span>
+        <span class="pill">EN / 日本語</span>
+      </div>
+      <div class="foot"><b>Unofficial</b> · open source (MIT) · runs locally · naotake.github.io/g2-icon-studio</div>
+    </div>
+    <div class="right">
+      <div>
+        <div class="tile" style="background:#0d0d0d"><canvas id="t1" width="184" height="184"></canvas></div>
+        <div class="tlabel">on black</div>
+      </div>
+      <div>
+        <div class="tile" style="background:#001b0c"><canvas id="t2" width="184" height="184"></canvas></div>
+        <div class="tlabel">G2 display</div>
+      </div>
+    </div>
+  </div>
+<script>
+  const N=24, g=new Uint8Array(N*N), idx=(x,y)=>y*N+x, inB=(x,y)=>x>=0&&y>=0&&x<N&&y<N;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){ const dx=x-8.5, dy=(y-17)*1.15; if(dx*dx+dy*dy<=13) g[idx(x,y)]=1; }
+  for(let y=5;y<=16;y++){ g[idx(11,y)]=1; g[idx(12,y)]=1; }
+  for(let y=5;y<=10;y++){ const w=Math.max(0,4-((y-5)>>1)); for(let k=0;k<=w;k++) if(inB(13+k,y)) g[idx(13+k,y)]=1; }
+  function paint(id,on){
+    const c=document.getElementById(id), x=c.getContext('2d'), px=c.width/N;
+    x.imageSmoothingEnabled=false; x.fillStyle=on;
+    for(let yy=0;yy<N;yy++)for(let xx=0;xx<N;xx++) if(g[idx(xx,yy)]) x.fillRect(xx*px,yy*px,px,px);
+  }
+  paint('t1','#f2f2f2'); paint('t2','#41ff8e');
+</script>
+</body>
+</html>

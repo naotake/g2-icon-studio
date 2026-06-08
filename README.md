@@ -4,8 +4,11 @@ A tiny, single-file browser tool for making the **24×24 monochrome icon** that 
 Even Hub developer console asks for when you submit a G2 app — because hand-drawing
 that icon pixel-by-pixel in the built-in editor is painful.
 
-**Open [`index.html`](index.html) in any browser. No build, no install, no upload —
-everything runs locally.**
+**▶ Live demo: <https://naotake.github.io/g2-icon-studio/>** &nbsp;·&nbsp; or **open
+[`index.html`](index.html)** in any browser — no build, no install, no upload,
+everything runs locally.
+
+![G2 Icon Studio — import an image, get a clean 24×24 monochrome icon, preview at glasses scale, export the accepted PNG](docs/screenshot.png)
 
 > ⚠️ **Unofficial community tool.** Not affiliated with, endorsed by, or connected to
 > Even Realities. "Even Realities", "Even Hub" and "Even G2" are trademarks of their
@@ -68,6 +71,9 @@ python3 -m http.server 8777
 ```
 
 Or use the hosted version via GitHub Pages: **https://naotake.github.io/g2-icon-studio/**
+
+Tip: append **`?demo`** to the URL (e.g. `…/g2-icon-studio/?demo`) to load a sample
+icon to play with.
 
 ## Note on grayscale colorspace
 
